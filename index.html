@@ -1,135 +1,123 @@
 <!doctype html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Таймер трезвости</title>
-    <style>
-      :root {
-        --bg: #0b0b0c;
-        --fg: #ffffff;
-        --muted: rgba(255, 255, 255, 0.38);
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таймер</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --text: #e0e0e0;
+      --blood: #7f1010;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(127, 16, 16, 0.14), transparent 24%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 30%),
+        linear-gradient(180deg, #090909 0%, #020202 100%);
+      font-family: "Courier New", Courier, monospace;
+      color: var(--text);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      opacity: 0.45;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at center, transparent 0%, transparent 45%, rgba(0, 0, 0, 0.72) 100%);
+    }
+
+    #timer {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(34px, 8vw, 96px);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: #d8d8d8;
+      text-shadow:
+        0 0 22px rgba(255, 255, 255, 0.05),
+        0 0 48px rgba(127, 16, 16, 0.16);
+      white-space: nowrap;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .expired {
+      color: var(--blood);
+    }
+
+    @media (max-width: 520px) {
+      #timer {
+        font-size: clamp(28px, 10vw, 52px);
+        letter-spacing: 0.04em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="timer" aria-live="polite">000:00:00:00</div>
+
+  <script>
+    const targetDate = new Date(2027, 11, 25, 0, 40, 0);
+    const timer = document.getElementById("timer");
+
+    function pad(value, length = 2) {
+      return String(value).padStart(length, "0");
+    }
+
+    function updateTimer() {
+      const difference = targetDate - new Date();
+
+      if (difference <= 0) {
+        timer.textContent = "000:00:00:00";
+        timer.classList.add("expired");
+        clearInterval(intervalId);
+        return;
       }
 
-      * {
-        box-sizing: border-box;
-      }
+      const totalSeconds = Math.floor(difference / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
 
-      html,
-      body {
-        margin: 0;
-        min-height: 100%;
-        background: var(--bg);
-        color: var(--fg);
-        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      }
+      timer.textContent = `${pad(days, 3)}:${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+    }
 
-      body {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 40px 24px;
-      }
-
-      .wrap {
-        width: 100%;
-        max-width: 1100px;
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 32px 24px;
-      }
-
-      .block {
-        text-align: center;
-      }
-
-      .value {
-        font-size: clamp(3.25rem, 9vw, 5rem);
-        line-height: 1;
-        font-weight: 600;
-        letter-spacing: -0.06em;
-        color: var(--fg);
-        font-variant-numeric: tabular-nums;
-      }
-
-      .label {
-        margin-top: 12px;
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.28em;
-        color: var(--muted);
-      }
-
-      @media (min-width: 768px) {
-        body {
-          padding: 40px;
-        }
-
-        .grid {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 40px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main class="wrap">
-      <section class="grid" aria-label="Таймер трезвости">
-        <div class="block">
-          <div class="value" id="days">000</div>
-          <div class="label">Дней</div>
-        </div>
-        <div class="block">
-          <div class="value" id="hours">00</div>
-          <div class="label">Часов</div>
-        </div>
-        <div class="block">
-          <div class="value" id="minutes">00</div>
-          <div class="label">Минут</div>
-        </div>
-        <div class="block">
-          <div class="value" id="seconds">00</div>
-          <div class="label">Секунд</div>
-        </div>
-      </section>
-    </main>
-
-    <script>
-      const startDate = new Date("2025-03-30T00:40:00+03:00");
-
-      const elements = {
-        days: document.getElementById("days"),
-        hours: document.getElementById("hours"),
-        minutes: document.getElementById("minutes"),
-        seconds: document.getElementById("seconds"),
-      };
-
-      function pad(value, length = 2) {
-        return String(value).padStart(length, "0");
-      }
-
-      function updateTimer() {
-        const now = new Date();
-        const diffMs = Math.max(0, now.getTime() - startDate.getTime());
-        const totalSeconds = Math.floor(diffMs / 1000);
-
-        const days = Math.floor(totalSeconds / 86400);
-        const hours = Math.floor((totalSeconds % 86400) / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-
-        elements.days.textContent = pad(days, 3);
-        elements.hours.textContent = pad(hours);
-        elements.minutes.textContent = pad(minutes);
-        elements.seconds.textContent = pad(seconds);
-      }
-
-      updateTimer();
-      setInterval(updateTimer, 1000);
-    </script>
-  </body>
+    updateTimer();
+    const intervalId = setInterval(updateTimer, 1000);
+  </script>
+</body>
 </html>
